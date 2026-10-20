@@ -63,8 +63,7 @@ Manual de Oscar primero (guíale): crear el servicio n8n en Elestio, crear su us
   - `ManyChat` tipo `httpBearerAuth` (`token: <manychat>`).
   Si la API rechaza alguna, guía a Oscar para crearla a mano con ese nombre exacto.
 - Importar `n8n/alertas.json` (`POST /api/v1/workflows`, solo `name, nodes, connections, settings`), poniendo el webhook de alertas en el nodo "Aviso a Slack". Activar: `POST /api/v1/workflows/{id}/activate`.
-- Importar `n8n/setter.json`: antes, en el JSON, asigna a cada nodo el `id` de su credencial por nombre y rellena el nodo **Ajustes del cliente** (`url_panel`, `clave_panel` = api_key de la Fase 1, `flujo_respuesta` (se completa en la Fase 5), `slack_avisos`). Pon `settings.errorWorkflow` = id del flujo de alertas. Crear y, cuando esté el `flujo_respuesta`, actualizar (`PUT`) y activar.
-- Production URL del webhook: `<n8n>/webhook/setter-ia`.
+- Importar el flujo o los flujos del setter según los canales (ver abajo). Antes, en cada JSON, asigna a cada nodo el `id` de su credencial por nombre y rellena el nodo **Ajustes del cliente** (`url_panel`, `clave_panel` = api_key de la Fase 1, `flujo_respuesta` (se completa en la Fase 5), `slack_avisos`). Pon `settings.errorWorkflow` = id del flujo de alertas. Crear y, cuando esté el `flujo_respuesta`, actualizar (`PUT`) y activar.
 - **Según los canales de la Fase 0:**
   - Solo Instagram → importa solo `n8n/setter.json` (webhook `<n8n>/webhook/setter-ia`).
   - Solo WhatsApp → importa solo `n8n/setter-whatsapp.json` (webhook `<n8n>/webhook/setter-ia-whatsapp`).
