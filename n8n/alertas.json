@@ -1,0 +1,51 @@
+{
+  "name": "Alertas de errores (Slack)",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d7f684ac-7d68-41ba-937e-2c4ba4dd4d41",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "PEGA_AQUI_EL_WEBHOOK_DE_SLACK_DE_ALERTAS",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: ':rotating_light: *El setter ha fallado*\\n*Flujo:* ' + ($json.workflow?.name || '?') + '\\n*Paso que falló:* ' + ($json.execution?.lastNodeExecuted || '?') + '\\n*Error:* ' + String($json.execution?.error?.message || 'sin mensaje').slice(0, 400) + '\\n*Ver ejecución:* ' + ($json.execution?.url || '') }) }}",
+        "options": {}
+      },
+      "id": "6aa0085c-acf6-4064-9caa-adb7728ba477",
+      "name": "Aviso a Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Aviso a Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
