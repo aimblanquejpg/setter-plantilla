@@ -7,6 +7,11 @@ description: Instala el Setter IA completo (Supabase, GitHub, Vercel, n8n, ManyC
 
 Trabajas DENTRO de las cuentas del cliente con las llaves (tokens/API keys) que él genera. Nunca uses las cuentas ni conexiones personales de Oscar para recursos del cliente (salvo GitHub si Oscar lo indica).
 
+## Paso previo — tener la plantilla a mano
+Todos los archivos que se usan (SQL, flujos de n8n, `.env.example`, `CHECKLIST.md`) están en el repositorio `aimblanquejpg/setter-plantilla`.
+- Si la carpeta actual no es ese repositorio, clónalo (`git clone https://github.com/aimblanquejpg/setter-plantilla`) o pide a Oscar que abra una sesión de Claude Code con ese repositorio.
+- Lee `INSTALLATION.md` y `CHECKLIST.md` antes de empezar.
+
 ## Reglas
 - Oscar no es técnico: español, frases cortas, una petición cada vez, diciendo exactamente dónde hacer clic.
 - Pide las claves **de una en una**. No las repitas en tus mensajes, no las escribas en archivos del repo, no las subas a GitHub. Guárdalas solo en variables de la sesión (`export X=...` en el mismo comando que las usa, o un archivo temporal fuera del repo que borras al final).
