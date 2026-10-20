@@ -25,7 +25,7 @@ Todos los archivos que se usan (SQL, flujos de n8n, `.env.example`, `CHECKLIST.m
 2. Zona horaria (por defecto `Europe/Madrid`).
 3. Email del cliente para entrar al panel.
 4. ¿Quiere demo pública? (sí/no). Si sí: nombre a mostrar, iniciales, "llamada con ___", enlace de Calendly.
-5. ¿Canales? Instagram, WhatsApp o ambos.
+5. **¿Para qué canales es el setter? Instagram, WhatsApp o ambos.** Apúntalo: decide qué flujos se crean en las Fases 4 y 5 y qué se prueba en la Fase 7.
 6. ¿Slack? Webhook de alertas y webhook de avisos de leads (pueden quedar vacíos).
 
 ## Fase 1 — Supabase
@@ -65,20 +65,25 @@ Manual de Oscar primero (guíale): crear el servicio n8n en Elestio, crear su us
 - Importar `n8n/alertas.json` (`POST /api/v1/workflows`, solo `name, nodes, connections, settings`), poniendo el webhook de alertas en el nodo "Aviso a Slack". Activar: `POST /api/v1/workflows/{id}/activate`.
 - Importar `n8n/setter.json`: antes, en el JSON, asigna a cada nodo el `id` de su credencial por nombre y rellena el nodo **Ajustes del cliente** (`url_panel`, `clave_panel` = api_key de la Fase 1, `flujo_respuesta` (se completa en la Fase 5), `slack_avisos`). Pon `settings.errorWorkflow` = id del flujo de alertas. Crear y, cuando esté el `flujo_respuesta`, actualizar (`PUT`) y activar.
 - Production URL del webhook: `<n8n>/webhook/setter-ia`.
-- Si el cliente quiere WhatsApp (pregúntalo en la Fase 0): importa también `n8n/setter-whatsapp.json` con las mismas credenciales y su propio `flujo_respuesta`; webhook `<n8n>/webhook/setter-ia-whatsapp`. Sigue la sección 7 de `manychat/guia.md`.
+- **Según los canales de la Fase 0:**
+  - Solo Instagram → importa solo `n8n/setter.json` (webhook `<n8n>/webhook/setter-ia`).
+  - Solo WhatsApp → importa solo `n8n/setter-whatsapp.json` (webhook `<n8n>/webhook/setter-ia-whatsapp`).
+  - Ambos → importa los dos. Comparten credenciales, `url_panel` y `clave_panel`; cada uno tiene su propio `flujo_respuesta`. Los dos usan el mismo flujo de alertas.
 
 ## Fase 5 — ManyChat
 Pide la API key de ManyChat (Settings → API).
 - Campos (tipo texto): `POST https://api.manychat.com/fb/page/createCustomField` `{caption, type: "text"}` para `AI > User Messages`, `AI > Answer 1`…`AI > Answer 6`, `AI > Fase`, `AI > Pausado`. Antes, `GET /fb/page/getCustomFields` para no duplicar.
 - Etiqueta: `POST /fb/page/createTag` `{name: "IA Agendado"}` (comprueba con `getTags`).
-- Automatización: guía a Oscar para importarla con el **enlace de compartir** del SOP de Notion; después: en el bloque "Solicitud externa" pegar la Production URL del webhook; abrir el flujo de respuestas y copiar el `flow_ns` (empieza por `content`) → pídelo y actualiza `flujo_respuesta` en n8n.
+- **Por cada canal elegido** (Instagram y/o WhatsApp; ver sección 7 de `manychat/guia.md` para WhatsApp). Los campos y la etiqueta son comunes, se crean una sola vez.
+- Automatización: guía a Oscar para importarla con el **enlace de compartir** del SOP de Notion; después: en el bloque "Solicitud externa" pegar la Production URL del webhook; abrir el flujo de respuestas y copiar el `flow_ns` (empieza por `content`) → pídelo y actualiza `flujo_respuesta` en el flujo de n8n de ese canal. Si son ambos canales, repite con la automatización y el flujo de respuestas de WhatsApp (URL `…/setter-ia-whatsapp`).
+- WhatsApp: comprueba antes que el canal está conectado en ManyChat (número dedicado + negocio verificado en Meta); si no, pausa el canal WhatsApp y sigue con lo demás.
 
 ## Fase 6 — Prompt
 - Si el prompt ya existe, guárdalo directamente: `update setter_config set prompt = $$...$$, conocimiento = $$...$$, nombre_setter = '...' where cuenta = 'principal';` (y `demo` si aplica).
 - Si no, indica a Oscar que use la skill `setter-ia-hts` con el formulario del cliente y vuelva aquí para guardarlo.
 
 ## Fase 7 — Verificación
-Recorre `CHECKLIST.md` con Oscar usando una cuenta de Instagram de prueba. Tú compruebas en paralelo:
+Recorre `CHECKLIST.md` con Oscar **en cada canal instalado** (cuenta de Instagram de prueba y/o un número de WhatsApp de prueba). En WhatsApp verifica especialmente que audios e imágenes se reconocen; si no, revisa el nodo "Mensajes del lead" con el formato real del enlace y actualiza `n8n/setter-whatsapp.json` en la plantilla. Tú compruebas en paralelo:
 - Ejecuciones en n8n (`GET /api/v1/executions?workflowId=...`) en verde.
 - `select count(*) from setter_mensajes`, `eventos`, `setter_uso` aumentan.
 - Al acabar, borra los datos de prueba si Oscar quiere.
