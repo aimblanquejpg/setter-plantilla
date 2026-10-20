@@ -6,6 +6,7 @@ interface DatosLead {
   nombre: string;
   username: string;
   foto: string;
+  canal?: string;
 }
 interface Ctx {
   setter: string;
@@ -55,10 +56,13 @@ export function textoLead(leads: Record<string, DatosLead>, id: string) {
 export function LeadNombre({ id, className }: { id: string; className?: string }) {
   const d = useNombres().leads[id];
   if (!d || (!d.nombre && !d.username)) return <span className={`font-mono ${className ?? ""}`}>{id}</span>;
+  const wa = d.canal === "whatsapp";
+  const usuario = wa ? d.username : `@${d.username}`;
   return (
     <span className={`inline-flex min-w-0 items-baseline gap-1.5 ${className ?? ""}`} title={`ID ${id}`}>
-      <span className="truncate font-medium">{d.nombre || `@${d.username}`}</span>
-      {d.nombre && d.username && <span className="truncate text-xs text-muted-foreground">@{d.username}</span>}
+      <span className="truncate font-medium">{d.nombre || usuario}</span>
+      {d.nombre && d.username && <span className="truncate text-xs text-muted-foreground">{usuario}</span>}
+      {wa && <span className="shrink-0 rounded bg-emerald-500/15 px-1 text-[10px] font-medium text-emerald-400">WA</span>}
     </span>
   );
 }

@@ -81,8 +81,10 @@ create table if not exists public.setter_leads (
   nombre text not null default '',
   username text not null default '',
   foto text not null default '',
+  canal text not null default 'instagram',   -- 'instagram' | 'whatsapp'
   updated_at timestamptz not null default now()
 );
+alter table public.setter_leads add column if not exists canal text not null default 'instagram';
 
 create table if not exists public.setter_pausas (
   subscriber_id text primary key,

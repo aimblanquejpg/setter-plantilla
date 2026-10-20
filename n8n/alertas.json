@@ -7,7 +7,7 @@
   "nodes": [
     {
       "parameters": {},
-      "id": "d7f684ac-7d68-41ba-937e-2c4ba4dd4d41",
+      "id": "199a0c12-d6ec-4241-9bd0-6994ab2d54fc",
       "name": "Error Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -25,7 +25,7 @@
         "jsonBody": "={{ JSON.stringify({ text: ':rotating_light: *El setter ha fallado*\\n*Flujo:* ' + ($json.workflow?.name || '?') + '\\n*Paso que falló:* ' + ($json.execution?.lastNodeExecuted || '?') + '\\n*Error:* ' + String($json.execution?.error?.message || 'sin mensaje').slice(0, 400) + '\\n*Ver ejecución:* ' + ($json.execution?.url || '') }) }}",
         "options": {}
       },
-      "id": "6aa0085c-acf6-4064-9caa-adb7728ba477",
+      "id": "5ccbe2ba-233e-4013-86d9-415379d4371b",
       "name": "Aviso a Slack",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,

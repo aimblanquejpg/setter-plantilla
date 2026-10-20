@@ -1,0 +1,1475 @@
+{
+  "name": "Setter IA (WhatsApp)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "setter-ia-whatsapp",
+        "options": {}
+      },
+      "id": "19711b53-a1ec-4989-a699-a66c8ef00071",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -220,
+        0
+      ],
+      "webhookId": "426b7468-f000-4659-9a59-5dbefea26631"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "url_panel",
+              "type": "string",
+              "value": "https://TU-PANEL.vercel.app"
+            },
+            {
+              "id": "a2",
+              "name": "clave_panel",
+              "type": "string",
+              "value": "PEGA_AQUI_LA_API_KEY_DE_LA_CUENTA"
+            },
+            {
+              "id": "a3",
+              "name": "flujo_respuesta",
+              "type": "string",
+              "value": "PEGA_AQUI_EL_FLOW_NS_DE_MANYCHAT"
+            },
+            {
+              "id": "a4",
+              "name": "slack_avisos",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "a5",
+              "name": "modelo",
+              "type": "string",
+              "value": "claude-opus-5-5"
+            },
+            {
+              "id": "a6",
+              "name": "modelo_imagenes",
+              "type": "string",
+              "value": "claude-haiku-5-5"
+            },
+            {
+              "id": "a7",
+              "name": "idioma_audios",
+              "type": "string",
+              "value": "es"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a9a98a9c-d10d-45a1-979f-d8efe551b908",
+      "name": "Ajustes del cliente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "Lo único que hay que rellenar en cada instalación (ver INSTALLATION.md)."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "p1",
+              "leftValue": "={{ ($('Webhook').first().json.body.custom_fields || {})['AI > Pausado'] || '' }}",
+              "operator": {
+                "operation": "notEquals",
+                "type": "string"
+              },
+              "rightValue": "si"
+            }
+          ],
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "e68c39a0-1d15-4192-ae0e-c6bd8b527374",
+      "name": "¿Setter pausado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "name",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "setter_mensajes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "subscriber_id": "={{ String($('Webhook').first().json.body.id) }}",
+            "role": "user",
+            "content": "={{ String(($('Webhook').first().json.body.custom_fields || {})['AI > User Messages'] || '').trim() || '(mensaje vacío)' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "subscriber_id",
+              "displayName": "subscriber_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "fd830063-2411-46a3-9a55-69ebd9f34912",
+      "name": "Guardar mensaje (pausado)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        -80
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Supabase (Postgres)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m1",
+              "name": "userMessages",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.custom_fields['AI > User Messages'] || '' }}"
+            },
+            {
+              "id": "m2",
+              "name": "mediaUrl",
+              "type": "string",
+              "value": "={{ ((($('Webhook').first().json.body.custom_fields['AI > User Messages'] || '').match(/https?:\\/\\/(?:lookaside\\.fbsbx\\.com|mmg\\.whatsapp\\.net|[a-z0-9.-]*manychat[a-z0-9.-]*\\.(?:com|io)\\/[^\\s]*(?:attach|file|media|upload))[^\\s\\)\\]\\}\\>,!;\"]*/gi)) || []).map(u => u.replace(/[.:]+$/, '')).join(' ') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c92f70d2-5b5d-4e18-99b2-a3640330d6ca",
+      "name": "Mensajes del lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.mediaUrl }}",
+              "operator": {
+                "operation": "notEmpty",
+                "singleValue": true,
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "c0412228-ce57-4f23-870a-a49bffa1532e",
+      "name": "¿Tiene audio o imagen?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const urls = ($('Mensajes del lead').first().json.mediaUrl || '').split(' ').filter(Boolean);\nreturn [...new Set(urls)].map(url => ({ json: { url } }));"
+      },
+      "id": "02ed6795-742f-493f-9fcc-b215fc52cbf7",
+      "name": "Separar enlaces",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -528
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d4705b2e-8b1d-44d8-b50d-5ca6200392af",
+      "name": "Recorrer archivos",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        -784
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "0bb8e671-1191-445f-a857-f82fb820a0ea",
+      "name": "Descargar archivo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -496
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "or",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $binary.data.mimeType }}",
+                    "operator": {
+                      "operation": "startsWith",
+                      "type": "string"
+                    },
+                    "rightValue": "image"
+                  },
+                  {
+                    "leftValue": "={{ $binary.data.fileName }}",
+                    "operator": {
+                      "operation": "contains",
+                      "type": "string"
+                    },
+                    "rightValue": "image"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "Imagen"
+            },
+            {
+              "conditions": {
+                "combinator": "or",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $binary.data.mimeType }}",
+                    "operator": {
+                      "operation": "startsWith",
+                      "type": "string"
+                    },
+                    "rightValue": "audio"
+                  },
+                  {
+                    "leftValue": "={{ $binary.data.fileName }}",
+                    "operator": {
+                      "operation": "contains",
+                      "type": "string"
+                    },
+                    "rightValue": "audioclip"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Otro archivo"
+        }
+      },
+      "id": "15c06274-248f-4589-941d-82df0a73eaf6",
+      "name": "¿Imagen o audio?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1540,
+        -496
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "destinationKey": "imagenBase64",
+        "options": {}
+      },
+      "id": "e502d0a6-b82f-4568-a063-4dbd2c612443",
+      "name": "Imagen a base64",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        -704
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/anthropic/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Ajustes del cliente').first().json.modelo_imagenes, max_tokens: 300, messages: [{ role: 'user', content: [ { type: 'image', source: { type: 'base64', media_type: ($('Descargar archivo').item.binary.data.mimeType || 'image/jpeg'), data: $json.imagenBase64 } }, { type: 'text', text: 'Describe brevemente en español qué muestra esta imagen que un lead ha enviado por WhatsApp. Si contiene texto, transcríbelo.' } ] }] }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "ad75deed-14a9-4e85-985e-d0225de72c38",
+      "name": "Describir imagen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        -704
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "",
+          "name": "Claude Kie"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {
+          "language": "={{ $('Ajustes del cliente').first().json.idioma_audios }}"
+        }
+      },
+      "id": "8809e078-eedc-4600-9971-404c261d0eca",
+      "name": "Transcribir audio",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1760,
+        -496
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "i1",
+              "name": "url",
+              "type": "string",
+              "value": "={{ $('Recorrer archivos').item.json.url }}"
+            },
+            {
+              "id": "i2",
+              "name": "texto",
+              "type": "string",
+              "value": "={{ (() => { let r = $json; if (typeof r.data === 'string') { try { r = JSON.parse(r.data); } catch (e) { r = {}; } } else if (r.data && r.data.content) { r = r.data; } const desc = (r.content || []).filter(b => b.type === 'text').map(b => b.text).join(' ').trim(); return '[El lead ha enviado una imagen: ' + (desc || 'sin descripción') + ']'; })() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "91e6cac9-f4bf-461f-a7e4-9edd2cf72b9f",
+      "name": "Texto con imagen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2200,
+        -704
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "url",
+              "type": "string",
+              "value": "={{ $('Recorrer archivos').item.json.url }}"
+            },
+            {
+              "id": "a2",
+              "name": "texto",
+              "type": "string",
+              "value": "={{ '[Audio del lead]: ' + ($json.text || '') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "74475411-97ab-4e91-950c-2ecf5dedd5d1",
+      "name": "Texto con audio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2200,
+        -496
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "o1",
+              "name": "url",
+              "type": "string",
+              "value": "={{ $('Recorrer archivos').item.json.url }}"
+            },
+            {
+              "id": "o2",
+              "name": "texto",
+              "type": "string",
+              "value": "[El lead ha enviado un archivo]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "94bbc34b-8060-4b61-a85c-dc2dffa258a3",
+      "name": "Texto otro archivo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2200,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "let msg = $('Mensajes del lead').first().json.userMessages || '';\nfor (const it of $input.all()) {\n  const { url, texto } = it.json || {};\n  if (url) msg = msg.split(url).join(' ' + (texto || '') + ' ');\n}\nmsg = msg.replace(/\\s+\\./g, '.').replace(/\\s{2,}/g, ' ').trim();\nreturn [{ json: { userMessages: msg } }];"
+      },
+      "id": "6e46e727-6dd5-4fde-85c4-2714ee29263a",
+      "name": "Juntar mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        -1000
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u1",
+              "name": "userMessages",
+              "type": "string",
+              "value": "={{ $json.userMessages }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6d9efdf2-5ef7-48dc-b1ca-32aab4a8b43e",
+      "name": "Mensaje para el agente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT prompt, coalesce(conocimiento, '') AS conocimiento FROM setter_config WHERE cuenta = 'principal' LIMIT 1;",
+        "options": {}
+      },
+      "id": "41cbe111-5cc5-49be-b977-4dbc6df2e1ea",
+      "name": "Leer prompt",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Supabase (Postgres)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT role, content FROM (SELECT id, role, content FROM setter_mensajes WHERE subscriber_id = $1 ORDER BY id DESC LIMIT 50) t ORDER BY id ASC;",
+        "options": {
+          "queryReplacement": "={{ String($('Webhook').first().json.body.id) }}"
+        }
+      },
+      "id": "840d9548-1203-416f-9a7d-df9110bfc7c9",
+      "name": "Leer historial",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1980,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Supabase (Postgres)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Leer prompt').first().json || {};\nconst prompt = (cfg.prompt || '').trim();\nconst conocimiento = (cfg.conocimiento || '').trim();\nif (!prompt) throw new Error('No hay prompt en setter_config (guárdalo desde el panel → Mi setter)');\nconst userMsg = ($('Mensaje para el agente').first().json.userMessages || '').trim();\nif (!userMsg) return [];\nconst rows = $('Leer historial').all().map(i => i.json).filter(r => r && r.role && r.content);\nconst msgs = [];\nfor (const r of rows) {\n  const role = r.role === 'assistant' ? 'assistant' : 'user';\n  if (msgs.length && msgs[msgs.length - 1].role === role) msgs[msgs.length - 1].content += '\\n' + r.content;\n  else msgs.push({ role, content: r.content });\n}\nwhile (msgs.length && msgs[0].role !== 'user') msgs.shift();\nif (msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1].content += '\\n' + userMsg;\nelse msgs.push({ role: 'user', content: userMsg });\nconst system = [{ type: 'text', text: prompt }];\nif (conocimiento) system.push({ type: 'text', text: '==================================================\\nBASE DE CONOCIMIENTO (consulta solo cuando la situación aparezca)\\n\\n' + conocimiento });\nsystem[system.length - 1].cache_control = { type: 'ephemeral' };\nconst modelo = $('Ajustes del cliente').first().json.modelo || 'claude-opus-5-5';\nconst body = { model: modelo, max_tokens: 1024, system, messages: msgs };\nreturn [{ json: { body } }];"
+      },
+      "id": "7c1b0a81-c4f4-40d9-b1e4-9d545e270107",
+      "name": "Preparar petición",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/anthropic/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a3a83f26-e0ce-4340-abcf-4778b0fdc1c4",
+      "name": "Claude (Kie)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        0
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "",
+          "name": "Claude Kie"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Preparar petición').first().json.body) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "57598c14-afd3-465d-9d10-e26e9a569a10",
+      "name": "Claude respaldo (Anthropic)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        208
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "",
+          "name": "Claude Anthropic"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let r0 = $input.first().json || {};\nconst parse = v => { if (typeof v === 'string') { try { return JSON.parse(v); } catch (e) { return null; } } return v; };\nif (typeof r0.data === 'string') r0 = { data: parse(r0.data) || {} };\nlet r = (r0.data && r0.data.content) ? r0.data : r0;\nr = parse(r) || {};\nconst text = (r.content || []).filter(b => b.type === 'text').map(b => b.text).join('\\n').trim();\nif (!text) throw new Error('Respuesta vacía del modelo: ' + JSON.stringify(r0).slice(0, 500));\nconst lines = text.split('\\n').map(l => l.trim()).filter(Boolean);\nconst valid = ['inicio', 'diagnosticado', 'oferta', 'agendado'];\nlet fases = [], detalle = '';\nconst msgLines = [];\nfor (const l of lines) {\n  const m = l.match(/^FASE\\s*:\\s*([^|]*)(?:\\|\\s*DETALLE\\s*:\\s*(.*))?$/i);\n  if (m) {\n    fases = m[1].split(',').map(s => s.trim().toLowerCase()).filter(f => valid.includes(f));\n    detalle = (m[2] || '').trim();\n  } else msgLines.push(l);\n}\nconst data = msgLines.slice(0, 6).map((t, i) => ({ field_name: `AI > Answer ${i + 1}`, field_value: t }));\nlet respaldo = false;\ntry { respaldo = $('Claude respaldo (Anthropic)').isExecuted; } catch (e) {}\nconst u = r.usage || {};\nconst uso = {\n  subscriber_id: String($('Webhook').first().json.body.id),\n  proveedor: respaldo ? 'anthropic' : 'kie',\n  modelo: r.model || '',\n  input_tokens: u.input_tokens || 0,\n  output_tokens: u.output_tokens || 0,\n  cache_write_tokens: u.cache_creation_input_tokens || 0,\n  cache_read_tokens: u.cache_read_input_tokens || 0,\n  creditos_kie: Number(r.credits_consumed || 0)\n};\nreturn [{ json: { output: { data, fases, detalle }, texto: text, uso } }];"
+      },
+      "id": "d52fa7a3-470c-4b21-93a5-0b923c2fbff7",
+      "name": "Procesar respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.manychat.com/fb/subscriber/setCustomFields",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subscriber_id: $('Webhook').first().json.body.id, fields: $json.output.data }) }}",
+        "options": {}
+      },
+      "id": "03c6d3b1-fc31-46e9-8b8c-825799670857",
+      "name": "Set AI Answers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3080,
+        0
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "ManyChat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.manychat.com/fb/sending/sendFlow",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subscriber_id: $('Webhook').first().json.body.id, flow_ns: $('Ajustes del cliente').first().json.flujo_respuesta }) }}",
+        "options": {}
+      },
+      "id": "849055e3-0230-484c-9b8d-663ddb2cfec6",
+      "name": "Send Flow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3300,
+        0
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "ManyChat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Devuelve solo las fases nuevas, en orden, sin repetir las ya registradas\nconst out = $input.first().json.output || {};\nconst rank = { inicio: 1, diagnosticado: 2, oferta: 3, agendado: 4 };\nconst prevName = (($('Webhook').first().json.body.custom_fields || {})['AI > Fase'] || '').toString().trim().toLowerCase();\nconst prev = rank[prevName] || 0;\nconst lista = [...(out.fases || [])];\n// Lead sin fase todavía: siempre se registra «inicio» para que aparezca en el panel\nif (!prev && !lista.includes('inicio')) lista.unshift('inicio');\nconst fases = [...new Set(lista)]\n  .filter(f => rank[f] && rank[f] > prev)\n  .sort((a, b) => rank[a] - rank[b]);\nreturn fases.map(f => ({ json: { fase: f, detalle: f === 'inicio' && !(out.fases || []).includes('inicio') ? '' : (out.detalle || '') } }));"
+      },
+      "id": "e837e579-514d-45ff-a4ad-f1255eea7aae",
+      "name": "Fases nuevas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Ajustes del cliente').first().json.url_panel.replace(/\\/$/, '') + '/api/evento' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $('Ajustes del cliente').first().json.clave_panel }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subscriber_id: String($('Webhook').first().json.body.id), evento: $json.fase, detalle: $json.detalle || '' }) }}",
+        "options": {}
+      },
+      "id": "bbde014b-cfd3-4da3-b8ad-76b325a4e9c9",
+      "name": "Registrar evento (panel)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3300,
+        208
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.manychat.com/fb/subscriber/setCustomFieldByName",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subscriber_id: $('Webhook').first().json.body.id, field_name: 'AI > Fase', field_value: $('Fases nuevas').item.json.fase }) }}",
+        "options": {}
+      },
+      "id": "6e8a1ca7-1bc0-403b-afde-5e1b97a9b102",
+      "name": "Guardar fase en ManyChat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3520,
+        208
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "ManyChat"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ag1",
+              "leftValue": "={{ $('Fases nuevas').item.json.fase }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "agendado"
+            }
+          ],
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "6322069c-1431-445f-93a0-8634ec22ccfa",
+      "name": "¿Agendado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3740,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.manychat.com/fb/subscriber/addTagByName",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subscriber_id: $('Webhook').first().json.body.id, tag_name: 'IA Agendado' }) }}",
+        "options": {}
+      },
+      "id": "ca30ff92-227c-4680-9504-b4e5dbd5c64d",
+      "name": "Etiqueta Agendado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3960,
+        208
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "ManyChat"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "s0",
+              "leftValue": "={{ $('Ajustes del cliente').first().json.slack_avisos }}",
+              "operator": {
+                "operation": "notEmpty",
+                "singleValue": true,
+                "type": "string"
+              },
+              "rightValue": ""
+            },
+            {
+              "id": "s1",
+              "leftValue": "={{ ['diagnosticado','oferta','agendado'].includes($json.fase) }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "61b33583-396f-4cc7-832e-a77370678dbc",
+      "name": "¿Avisar en Slack?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Ajustes del cliente').first().json.slack_avisos }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => { const b = $('Webhook').first().json.body; const panel = $('Ajustes del cliente').first().json.url_panel.replace(/\\/$/, ''); const f = $json.fase; const quien = (b.name || '').trim() || (b.whatsapp_phone || b.id); const user = b.whatsapp_phone ? ' (' + b.whatsapp_phone + ')' : ''; const cab = f === 'agendado' ? ':calendar: *¡Nueva llamada agendada!*' : f === 'oferta' ? ':fire: *Lead caliente: se le ha ofrecido la llamada*' : ':large_orange_diamond: *Lead diagnosticado*'; const det = $json.detalle ? '\\n*Detalle:* ' + $json.detalle : ''; return JSON.stringify({ text: cab + '\\n*Lead:* ' + quien + (b.name ? user : '') + det + '\\n<' + panel + '/?lead=' + b.id + '#conversaciones|Ver conversación> · <' + (b.live_chat_url || '') + '|Abrir en ManyChat>' }); })() }}",
+        "options": {}
+      },
+      "id": "3bebe658-91be-49fd-9993-531d607268d0",
+      "name": "Aviso lead en Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3520,
+        -200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const sid = String($('Webhook').first().json.body.id);\nreturn [\n  { json: { subscriber_id: sid, role: 'user', content: $('Mensaje para el agente').first().json.userMessages || '' } },\n  { json: { subscriber_id: sid, role: 'assistant', content: $('Procesar respuesta').first().json.texto } }\n];"
+      },
+      "id": "14c7d125-9f37-42fb-b608-c2fa6a1a34fb",
+      "name": "Preparar historial",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "name",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "setter_mensajes"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4bec4438-ad0e-496c-a0b7-5cde58c03e16",
+      "name": "Guardar historial",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3300,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Supabase (Postgres)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO setter_leads (subscriber_id, nombre, username, foto, canal, updated_at) VALUES ($1, $2, $3, $4, $5, now()) ON CONFLICT (subscriber_id) DO UPDATE SET nombre = EXCLUDED.nombre, username = EXCLUDED.username, foto = EXCLUDED.foto, canal = EXCLUDED.canal, updated_at = now();",
+        "options": {
+          "queryReplacement": "={{ [String($('Webhook').first().json.body.id), ($('Webhook').first().json.body.name || '').trim(), $('Webhook').first().json.body.whatsapp_phone || '', $('Webhook').first().json.body.profile_pic || '', 'whatsapp'] }}"
+        }
+      },
+      "id": "dfbf50b1-9343-4f27-99b5-bc8739a274fa",
+      "name": "Guardar lead",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3300,
+        600
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Supabase (Postgres)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO setter_uso (subscriber_id, proveedor, modelo, input_tokens, output_tokens, cache_write_tokens, cache_read_tokens, creditos_kie) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);",
+        "options": {
+          "queryReplacement": "={{ [$json.uso.subscriber_id, $json.uso.proveedor, $json.uso.modelo, $json.uso.input_tokens, $json.uso.output_tokens, $json.uso.cache_write_tokens, $json.uso.cache_read_tokens, $json.uso.creditos_kie] }}"
+        }
+      },
+      "id": "0f6a5400-0a26-4b7d-9ae8-f88b2f31ceab",
+      "name": "Guardar uso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3300,
+        800
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Supabase (Postgres)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Ajustes del cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajustes del cliente": {
+      "main": [
+        [
+          {
+            "node": "¿Setter pausado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Setter pausado?": {
+      "main": [
+        [
+          {
+            "node": "Mensajes del lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Guardar mensaje (pausado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensajes del lead": {
+      "main": [
+        [
+          {
+            "node": "¿Tiene audio o imagen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Tiene audio o imagen?": {
+      "main": [
+        [
+          {
+            "node": "Separar enlaces",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensaje para el agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar enlaces": {
+      "main": [
+        [
+          {
+            "node": "Recorrer archivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recorrer archivos": {
+      "main": [
+        [
+          {
+            "node": "Juntar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Descargar archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar archivo": {
+      "main": [
+        [
+          {
+            "node": "¿Imagen o audio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Imagen o audio?": {
+      "main": [
+        [
+          {
+            "node": "Imagen a base64",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Transcribir audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto otro archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Imagen a base64": {
+      "main": [
+        [
+          {
+            "node": "Describir imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describir imagen": {
+      "main": [
+        [
+          {
+            "node": "Texto con imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribir audio": {
+      "main": [
+        [
+          {
+            "node": "Texto con audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto con imagen": {
+      "main": [
+        [
+          {
+            "node": "Recorrer archivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto con audio": {
+      "main": [
+        [
+          {
+            "node": "Recorrer archivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto otro archivo": {
+      "main": [
+        [
+          {
+            "node": "Recorrer archivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar mensaje": {
+      "main": [
+        [
+          {
+            "node": "Mensaje para el agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensaje para el agente": {
+      "main": [
+        [
+          {
+            "node": "Leer prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer prompt": {
+      "main": [
+        [
+          {
+            "node": "Leer historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer historial": {
+      "main": [
+        [
+          {
+            "node": "Preparar petición",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar petición": {
+      "main": [
+        [
+          {
+            "node": "Claude (Kie)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude (Kie)": {
+      "main": [
+        [
+          {
+            "node": "Procesar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Claude respaldo (Anthropic)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude respaldo (Anthropic)": {
+      "main": [
+        [
+          {
+            "node": "Procesar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Procesar respuesta": {
+      "main": [
+        [
+          {
+            "node": "Set AI Answers",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fases nuevas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Preparar historial",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Guardar lead",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Guardar uso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set AI Answers": {
+      "main": [
+        [
+          {
+            "node": "Send Flow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fases nuevas": {
+      "main": [
+        [
+          {
+            "node": "Registrar evento (panel)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Avisar en Slack?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar evento (panel)": {
+      "main": [
+        [
+          {
+            "node": "Guardar fase en ManyChat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar fase en ManyChat": {
+      "main": [
+        [
+          {
+            "node": "¿Agendado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Agendado?": {
+      "main": [
+        [
+          {
+            "node": "Etiqueta Agendado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Avisar en Slack?": {
+      "main": [
+        [
+          {
+            "node": "Aviso lead en Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar historial": {
+      "main": [
+        [
+          {
+            "node": "Guardar historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

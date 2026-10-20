@@ -25,7 +25,8 @@ Todos los archivos que se usan (SQL, flujos de n8n, `.env.example`, `CHECKLIST.m
 2. Zona horaria (por defecto `Europe/Madrid`).
 3. Email del cliente para entrar al panel.
 4. ¿Quiere demo pública? (sí/no). Si sí: nombre a mostrar, iniciales, "llamada con ___", enlace de Calendly.
-5. ¿Slack? Webhook de alertas y webhook de avisos de leads (pueden quedar vacíos).
+5. ¿Canales? Instagram, WhatsApp o ambos.
+6. ¿Slack? Webhook de alertas y webhook de avisos de leads (pueden quedar vacíos).
 
 ## Fase 1 — Supabase
 Pide: **Supabase access token** (Account → Access Tokens) y si ya existe el proyecto, su **Project ref**; si no, crea uno (pide nombre de organización y región; Europa → `eu-west-1`).
@@ -64,6 +65,7 @@ Manual de Oscar primero (guíale): crear el servicio n8n en Elestio, crear su us
 - Importar `n8n/alertas.json` (`POST /api/v1/workflows`, solo `name, nodes, connections, settings`), poniendo el webhook de alertas en el nodo "Aviso a Slack". Activar: `POST /api/v1/workflows/{id}/activate`.
 - Importar `n8n/setter.json`: antes, en el JSON, asigna a cada nodo el `id` de su credencial por nombre y rellena el nodo **Ajustes del cliente** (`url_panel`, `clave_panel` = api_key de la Fase 1, `flujo_respuesta` (se completa en la Fase 5), `slack_avisos`). Pon `settings.errorWorkflow` = id del flujo de alertas. Crear y, cuando esté el `flujo_respuesta`, actualizar (`PUT`) y activar.
 - Production URL del webhook: `<n8n>/webhook/setter-ia`.
+- Si el cliente quiere WhatsApp (pregúntalo en la Fase 0): importa también `n8n/setter-whatsapp.json` con las mismas credenciales y su propio `flujo_respuesta`; webhook `<n8n>/webhook/setter-ia-whatsapp`. Sigue la sección 7 de `manychat/guia.md`.
 
 ## Fase 5 — ManyChat
 Pide la API key de ManyChat (Settings → API).

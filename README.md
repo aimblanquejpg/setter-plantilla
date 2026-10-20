@@ -6,7 +6,7 @@ Sistema completo de setter de IA para Instagram DM, instalado **dentro de las cu
 |---|---|---|
 | Panel (dashboard) | Vercel del cliente | código Next.js (raíz) |
 | Base de datos | Supabase del cliente | `supabase/instalacion.sql`, `supabase/nuevo-cliente.sql` |
-| Cerebro del setter | n8n del cliente (Elestio) | `n8n/setter.json`, `n8n/alertas.json` |
+| Cerebro del setter | n8n del cliente (Elestio) | `n8n/setter.json` (Instagram), `n8n/setter-whatsapp.json` (WhatsApp), `n8n/alertas.json` |
 | Conexión con Instagram | ManyChat del cliente | `manychat/guia.md` |
 | Prompt | Panel → Mi setter | `prompt/plantilla-prompt.md` |
 

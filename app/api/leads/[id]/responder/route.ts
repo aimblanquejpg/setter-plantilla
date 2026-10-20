@@ -42,7 +42,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     try {
-      await enviarTexto(id, texto, desde > 24 * H);
+      const { data: lead } = await s.admin.from("setter_leads").select("*").eq("subscriber_id", id).maybeSingle();
+      const canal = (lead as { canal?: string } | null)?.canal ?? "instagram";
+      if (canal === "whatsapp" && desde > 24 * H) {
+        return NextResponse.json(
+          { error: "WhatsApp no permite mensajes libres pasadas 24 h desde el último mensaje del lead (solo plantillas aprobadas)." },
+          { status: 409 },
+        );
+      }
+      await enviarTexto(id, texto, desde > 24 * H, canal);
     } catch (e) {
       console.error("responder: manychat:", e instanceof Error ? e.message : e);
       return NextResponse.json({ error: e instanceof ManychatError ? e.message : "Error con ManyChat" }, { status: 502 });

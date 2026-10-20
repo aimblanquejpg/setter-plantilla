@@ -41,3 +41,15 @@ Misma estructura que la instalación de referencia:
 - Excluir a quien tenga `IA Agendado` o `AI > Pausado = si`.
 - Condiciones por `AI > Fase` para que el texto encaje con el momento.
 - Recuerda: pasadas 24 h desde el último mensaje del lead, Instagram no permite mensajes automáticos.
+
+## 7. WhatsApp (si el cliente lo quiere)
+Mismo sistema, otro canal. Se usa `n8n/setter-whatsapp.json` (webhook `…/webhook/setter-ia-whatsapp`).
+- **ManyChat**: conectar el canal de WhatsApp (número que NO esté en la app de WhatsApp normal + verificación del negocio en Meta; Meta cobra por conversación).
+- Los **mismos campos** (`AI > …`) y la misma etiqueta sirven para los dos canales.
+- **Duplicar la automatización** con bloques de WhatsApp: recoger mensajes → borrar `AI > Answer 1-6` → Solicitud externa a la URL de WhatsApp → borrar `AI > User Messages`.
+- **Flujo de respuestas de WhatsApp** (mensajes de WhatsApp con `{{AI > Answer N}}`) → su `flow_ns` va en **Ajustes del cliente** del flujo de WhatsApp.
+- En n8n, el flujo de WhatsApp se importa aparte, con su propio "Ajustes del cliente" (misma `url_panel` y `clave_panel`).
+- Prompt: quitar referencias a "he visto tu Instagram" si se usa el mismo para los dos canales.
+- Pasadas 24 h sin mensaje del lead, WhatsApp solo admite **plantillas aprobadas** (de pago): tenlo en cuenta en los follow-ups. El panel avisa si intentas responder a mano fuera de plazo.
+- El panel marca los leads de WhatsApp con la etiqueta **WA** y muestra su teléfono.
+- ⚠️ Pendiente de verificar en la primera instalación con WhatsApp: el formato de los enlaces de audios/imágenes que manda ManyChat por WhatsApp (nodo "Mensajes del lead").

@@ -52,12 +52,12 @@ export async function addTag(subscriberId: string, tag: string): Promise<void> {
  * Envía un mensaje de texto al lead por Instagram desde la cuenta de ManyChat. Fuera de la ventana de 24 h
  * se usa la etiqueta HUMAN_AGENT (Meta la permite hasta 7 días para respuestas escritas por una persona).
  */
-export async function enviarTexto(subscriberId: string, texto: string, humanAgent: boolean): Promise<void> {
+export async function enviarTexto(subscriberId: string, texto: string, humanAgent: boolean, canal = "instagram"): Promise<void> {
   const key = process.env.MANYCHAT_API_KEY?.trim();
   if (!key) throw new ManychatError("Falta la variable de entorno MANYCHAT_API_KEY");
   const cuerpo: Record<string, unknown> = {
     subscriber_id: Number(subscriberId) || subscriberId,
-    data: { version: "v2", content: { type: "instagram", messages: [{ type: "text", text: texto }] } },
+    data: { version: "v2", content: { type: canal === "whatsapp" ? "whatsapp" : "instagram", messages: [{ type: "text", text: texto }] } },
   };
   if (humanAgent) cuerpo.message_tag = "HUMAN_AGENT";
   const res = await fetch("https://api.manychat.com/fb/sending/sendContent", {

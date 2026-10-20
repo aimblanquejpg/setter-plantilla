@@ -88,6 +88,9 @@ Datos a reunir:
    - **Settings del workflow → Error workflow** → "Alertas de errores (Slack)".
    - **Publica** el workflow. Copia la **Production URL** del nodo Webhook (`…/webhook/setter-ia`).
 
+## 4b. WhatsApp (opcional)
+Si el cliente también quiere WhatsApp: importa además `n8n/setter-whatsapp.json`, asígnale las mismas credenciales, rellena su **Ajustes del cliente** (el `flujo_respuesta` será el flujo de respuestas de WhatsApp) y publícalo. Production URL: `…/webhook/setter-ia-whatsapp`. Ver sección 7 de `manychat/guia.md`.
+
 ## 5. ManyChat
 Sigue `manychat/guia.md`: campos, etiqueta, flujo de respuestas (de ahí sale el `flow_ns` del paso 4) y automatización que llama a n8n con la Production URL.
 
